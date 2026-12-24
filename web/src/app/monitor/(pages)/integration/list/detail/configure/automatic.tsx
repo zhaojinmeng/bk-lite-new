@@ -72,7 +72,7 @@ import {
 } from '@/app/monitor/hooks/integration/snmpFilterMutex';
 import {
   buildMonitorNodeCacheScope,
-  MONITOR_NODE_PAGE_SIZE
+  fetchAllMonitorNodePages
 } from '@/app/monitor/hooks/integration/fetchMonitorNodePages';
 import { toMonitorNodeOption } from '@/app/monitor/hooks/integration/nodeOptions';
 import BatchEditModal from './batchEditModal';
@@ -239,6 +239,13 @@ interface TableValidationResult {
   data: IntegrationMonitoredObject[] | null;
   trimmedPassword: boolean;
 }
+
+const displayPolicyGroupName = (name: string, locale: string) => {
+  if (locale.toLowerCase().startsWith('en') && name.endsWith('默认告警')) {
+    return `${name.slice(0, -'默认告警'.length).trim()} Default Alerts`;
+  }
+  return name;
+};
 
 const AutomaticConfiguration: React.FC<IntegrationAccessProps> = ({}) => {
   const [form] = Form.useForm();
@@ -1549,7 +1556,11 @@ const AutomaticConfiguration: React.FC<IntegrationAccessProps> = ({}) => {
       key: 'policy_group',
       dataIndex: 'policy_group',
       width: 180,
-      render: () => (joining && selectedGroup?.name ? selectedGroup.name : '--')
+      render: () => (
+        joining && selectedGroup?.name
+          ? (selectedGroup.is_default ? displayPolicyGroupName(selectedGroup.name, locale) : selectedGroup.name)
+          : '--'
+      )
     };
     return [...dataColumns, policyGroupColumn, ...collectDetectStatusColumn, actionColumn];
   }, [
@@ -1569,6 +1580,7 @@ const AutomaticConfiguration: React.FC<IntegrationAccessProps> = ({}) => {
     policyGroupJoin,
     policyGroupId,
     policyGroups,
+    locale,
     isScriptTemplate
   ]);
 
@@ -1894,14 +1906,23 @@ const AutomaticConfiguration: React.FC<IntegrationAccessProps> = ({}) => {
   const getNodeList = async () => {
     setNodesLoading(true);
     try {
-      const data = await getMonitorNodeList({
-        monitor_plugin_id: Number(pluginId),
-        cloud_region_id: 0,
-        page: 1,
-        page_size: MONITOR_NODE_PAGE_SIZE,
-        is_active: true
-      });
-      const formattedNodes = (data.nodes || []).map((node: any) =>
+      const nodes = await fetchAllMonitorNodePages(
+        async (page, pageSize) => {
+          const data = await getMonitorNodeList({
+            monitor_plugin_id: Number(pluginId),
+            cloud_region_id: 0,
+            page,
+            page_size: pageSize,
+            is_active: true
+          });
+          return {
+            count: data?.count,
+            nodes: data?.nodes || []
+          };
+        },
+        (node: { id?: string | number }) => String(node.id || '')
+      );
+      const formattedNodes = nodes.map((node: any) =>
         toMonitorNodeOption(
           node,
           t('monitor.integrations.hostMonitoringAlreadyConfigured'),
@@ -2474,10 +2495,17 @@ const AutomaticConfiguration: React.FC<IntegrationAccessProps> = ({}) => {
         <Select
           style={{ width: COLLECTION_POLICY_CONTROL_WIDTH }}
           disabled={policyGroupJoin === false}
-          options={policyGroups.map((item) => ({
-            value: item.id,
-            label: item.is_default ? `${item.name}（默认）` : item.name
-          }))}
+          options={policyGroups.map((item) => {
+            const displayName = item.is_default
+              ? displayPolicyGroupName(item.name, locale)
+              : item.name;
+            return {
+              value: item.id,
+              label: item.is_default
+                ? `${displayName}${t('monitor.integrations.policyGroupDefaultSuffix', '（默认）')}`
+                : item.name
+            };
+          })}
         />
       </Form.Item>
       {policyGroupJoin !== false ? (

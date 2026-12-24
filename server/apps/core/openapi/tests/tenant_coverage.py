@@ -9,6 +9,8 @@
 team_free 端点登记其「响应不含组织字段」断言测试。
 """
 
+from django.apps import apps
+
 TENANT_ISOLATION_COVERAGE = {
     "workflow/trigger": [
         "apps.workflow.tests.test_trigger_entrypoints::test_openapi_trigger_uses_trusted_team_and_rejects_other_tenant",
@@ -149,6 +151,36 @@ TENANT_ISOLATION_COVERAGE = {
         "apps.job_mgmt.tests.test_openapi_job_execute::test_api_tenant_cannot_read_other_org_job_detail",
         "apps.job_mgmt.tests.test_openapi_job_execute::test_job_detail_forged_team_is_rejected",
     ],
+    "job-mgmt/script": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_describe_own_script_without_content",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_describe_other_org_script",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_script_describe_forged_team_is_rejected",
+    ],
+    "job-mgmt/target-search": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_search_own_targets",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_search_other_org_targets",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_target_search_forged_team_is_rejected",
+    ],
+    "job-mgmt/targets": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_list_own_targets",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_list_other_org_targets",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_target_list_forged_team_is_rejected",
+    ],
+    "job-mgmt/playbooks": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_list_own_playbooks_without_content",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_list_other_org_playbooks",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_playbook_list_forged_team_is_rejected",
+    ],
+    "job-mgmt/playbook-execute": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_execute_own_playbook",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_execute_other_org_playbook",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_playbook_execute_forged_team_is_rejected",
+    ],
+    "job-mgmt/executions": [
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_can_list_own_executions_without_output",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_api_tenant_cannot_list_other_org_executions",
+        "apps.job_mgmt.tests.test_openapi_job_queries::test_execution_history_forged_team_is_rejected",
+    ],
     "alerts/list": [
         "apps.alerts.tests.test_openapi_gateway::test_api_tenant_can_list_own_org_alerts",
         "apps.alerts.tests.test_openapi_gateway::test_api_tenant_cannot_list_other_org_alerts",
@@ -234,6 +266,75 @@ TENANT_ISOLATION_COVERAGE = {
     "monitor/metrics/range": [
         "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_query_other_org_metric_range",
         "apps.monitor.tests.test_openapi_gateway::test_metric_range_rejects_window_over_six_hours",
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_metric_range_rejects_both_instance_forms",
+    ],
+    "monitor/metrics/trend": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/hosts/snapshot": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/hosts/top": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/instances/metrics": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/policy-alerts/active": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/policy-alerts/segments": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_monitor_queries_keep_each_tenant_org",
+    ],
+    "monitor/policy-admin/groups": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_list_own_policy_admin_groups",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_list_other_org_policy_admin_groups",
+        "apps.monitor.tests.test_openapi_policy_admin::test_policy_admin_groups_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/group": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_read_own_policy_admin_group",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_read_other_org_policy_admin_group",
+        "apps.monitor.tests.test_openapi_policy_admin::test_policy_admin_group_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/standalone-policies": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_list_own_standalone_policies",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_list_other_org_standalone_policies",
+        "apps.monitor.tests.test_openapi_policy_admin::test_standalone_policies_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/standalone-policy": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_read_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_read_other_org_standalone_policy",
+        "apps.monitor.tests.test_openapi_policy_admin::test_standalone_policy_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/instance-policy": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_read_own_instance_policy",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_read_other_org_instance_policy",
+        "apps.monitor.tests.test_openapi_policy_admin::test_instance_policy_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/condition-metrics": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_list_own_condition_metrics",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_list_hidden_object_condition_metrics",
+        "apps.monitor.tests.test_openapi_policy_admin::test_condition_metrics_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/preview": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_preview_own_policy_change",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_preview_other_org_policy_change",
+        "apps.monitor.tests.test_openapi_policy_admin::test_preview_forged_team_is_rejected",
+    ],
+    "monitor/policy-admin/apply": [
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_can_apply_own_policy_change",
+        "apps.monitor.tests.test_openapi_policy_admin::test_api_tenant_cannot_apply_other_org_policy_change",
+        "apps.monitor.tests.test_openapi_policy_admin::test_apply_without_confirm_token_is_rejected",
+        "apps.monitor.tests.test_openapi_policy_admin::test_apply_forged_team_is_rejected",
+    ],
+    "monitor/metrics/instant-by-name": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_query_own_metric_instant_by_name",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_query_other_org_metric_by_name",
+        "apps.monitor.tests.test_openapi_gateway::test_metric_by_name_rejects_raw_query",
+    ],
+    "monitor/metrics/range-by-name": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_query_other_org_metric_range_by_name",
+        "apps.monitor.tests.test_openapi_gateway::test_metric_range_by_name_rejects_window_over_six_hours",
     ],
     "monitor/plugins": [
         "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_list_plugins_and_form",
@@ -262,6 +363,53 @@ TENANT_ISOLATION_COVERAGE = {
     ],
     "monitor/cluster-collectors/status": [
         "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_read_other_org_cluster_status",
+    ],
+    "monitor/standalone-policies": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_list_own_standalone_policies",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_list_other_org_standalone_policies",
+        "apps.monitor.tests.test_openapi_gateway::test_standalone_policies_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/detail": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_get_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_get_other_org_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_standalone_detail_forged_team_is_rejected",
+    ],
+    "monitor/policies/search": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_search_own_policy_by_exact_name",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_search_other_org_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_policy_search_forged_team_is_rejected",
+    ],
+    "monitor/condition-metrics": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_list_condition_metrics_without_query",
+        "apps.monitor.tests.test_openapi_gateway::test_condition_metrics_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/preview-create": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_create_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_create_standalone_policy_on_other_org_instance",
+        "apps.monitor.tests.test_openapi_gateway::test_preview_create_forged_team_is_rejected",
+        "apps.monitor.tests.test_openapi_gateway::test_preview_create_rejects_raw_query",
+    ],
+    "monitor/standalone-policies/apply-create": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_create_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_apply_create_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/preview-update": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_update_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_update_other_org_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_preview_update_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/apply-update": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_update_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_apply_update_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/preview-delete": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_delete_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_cannot_delete_other_org_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_preview_delete_forged_team_is_rejected",
+    ],
+    "monitor/standalone-policies/apply-delete": [
+        "apps.monitor.tests.test_openapi_gateway::test_api_tenant_can_delete_own_standalone_policy",
+        "apps.monitor.tests.test_openapi_gateway::test_apply_delete_forged_team_is_rejected",
     ],
     "node/cloud-regions": [
         "apps.node_mgmt.tests.test_openapi_gateway::test_both_tenants_see_the_same_cloud_regions",
@@ -408,4 +556,35 @@ TENANT_ISOLATION_COVERAGE = {
         "apps.system_mgmt.tests.test_openapi_notification_channels::test_send_without_edit_permission_is_denied",
         "apps.system_mgmt.tests.test_openapi_notification_channels::test_send_outside_token_scope_is_denied",
     ],
+    "system-mgmt/openapi-catalog": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_catalog_returns_permission_intersection_without_itself",
+    ],
+    "cmdb/fulltext-search": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_cmdb_queries_keep_each_tenant_org",
+    ],
+    "cmdb/fulltext-search/stats": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_cmdb_queries_keep_each_tenant_org",
+    ],
+    "cmdb/fulltext-search/by-model": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_cmdb_queries_keep_each_tenant_org",
+    ],
+    "cmdb/topo/lite": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_cmdb_queries_keep_each_tenant_org",
+    ],
+    "cmdb/topo/expand": [
+        "apps.core.openapi.tests.test_opspilot_builtin_queries::test_builtin_cmdb_queries_keep_each_tenant_org",
+    ],
 }
+
+if apps.is_installed("apps.itsm"):
+    TENANT_ISOLATION_COVERAGE.update(
+        {
+            "itsp/tickets": [
+                "apps.itsm.tests.test_openapi_views::test_ticket_list_requires_org_and_personal_visibility",
+                "apps.itsm.tests.test_openapi_views::test_create_uses_trusted_actor_and_preset_service",
+            ],
+            "itsp/tickets/operate": ["apps.itsm.tests.test_openapi_views::test_operate_rejects_cross_ticket_tasks_and_wrong_actor"],
+            "itsp/workflows": ["apps.itsm.tests.test_openapi_views::test_catalog_is_scoped_to_domain_and_team"],
+            "itsp/forms": ["apps.itsm.tests.test_openapi_views::test_catalog_is_scoped_to_domain_and_team"],
+        }
+    )
